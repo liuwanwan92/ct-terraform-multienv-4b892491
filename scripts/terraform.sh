@@ -1,17 +1,16 @@
 #!/bin/bash
 set -e
 set -o pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib.sh
+source "${SCRIPT_DIR}/lib.sh"
+
 _LIVE_DIR=${LIVE_DIR:="live"}
 _BACKEND_TPL=${BACKEND_TPL:="backend.tf.tpl"}
 _TERRAFORM_APPLY=${TERRAFORM_APPLY:="false"}
 
-if [[ -n "$BRANCH_NAME" ]]; then
-    _BRANCH_NAME=${BRANCH_NAME}
-else
-    _BRANCH_NAME=$(git branch --show-current)
-fi
-
-_BRANCH_NAME=${_BRANCH_NAME//\//-}
+_BRANCH_NAME="$(resolve_branch_name)"
+validate_branch_name "$_BRANCH_NAME"
 
 if [[ ! -d "$_BRANCH_NAME" ]]; then
     echo "[ERROR] Branch directory doesn't exist - '$_BRANCH_NAME'"
@@ -38,7 +37,21 @@ if [[ -z "$TF_VAR_region" ]]; then
     exit 
 fi
 
+# Capture workspace root before cd — needed to locate the fingerprint file.
+_WORKSPACE_ROOT="$(pwd)"
+
+# Validate that this run targets the same environment as prepare-files-folders.
+validate_fingerprint_match "${_WORKSPACE_ROOT}/.env.fingerprint.json" "$_BRANCH_NAME"
+log_env_diagnostic "$_BRANCH_NAME" "terraform"
+
 cd "${_BRANCH_NAME}"/ || exit
+
+# Copy the workspace-level fingerprint into the env directory so it's easy
+# to find after the fact (e.g. when debugging from inside the env dir).
+if [[ -f "${_WORKSPACE_ROOT}/.env.fingerprint.json" ]]; then
+    cp "${_WORKSPACE_ROOT}/.env.fingerprint.json" ./.env.fingerprint.json
+fi
+
 terraform init -input=false
 terraform get
 terraform validate

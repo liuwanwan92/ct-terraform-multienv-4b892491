@@ -54,8 +54,16 @@ jobs:
         run: |
           [[ -n $GITHUB_BASE_REF_SLUG ]] && export BRANCH_NAME=$GITHUB_BASE_REF_SLUG
           export AWS_ACCESS_KEY_ID=${{ secrets[env.AWS_ACCESS_KEY_ID_SECRET_NAME] }}
-          export AWS_SECRET_ACCESS_KEY=${{ secrets[env.AWS_SECRET_ACCESS_KEY_SECRET_NAME] }}        
+          export AWS_SECRET_ACCESS_KEY=${{ secrets[env.AWS_SECRET_ACCESS_KEY_SECRET_NAME] }}
           ./scripts/terraform.sh
+      - name: diagnostic-fingerprint
+        if: always()
+        run: |
+          echo "=== Environment Fingerprint ==="
+          cat .env.fingerprint.json 2>/dev/null || echo "[WARN] No fingerprint file found"
+          _TARGET=${GITHUB_BASE_REF_SLUG:-${GITHUB_REF_SLUG}}
+          echo "=== Backend Config (${_TARGET}) ==="
+          cat "${_TARGET}/backend.tf" 2>/dev/null || echo "[WARN] No backend.tf found"
       - name: comment-pr-terraform-plan
         uses: machine-learning-apps/pr-comment@master
         env:

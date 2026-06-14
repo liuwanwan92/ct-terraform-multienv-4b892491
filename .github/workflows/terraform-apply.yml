@@ -37,11 +37,13 @@ jobs:
           echo "AWS_SECRET_ACCESS_KEY_SECRET_NAME=AWS_SECRET_ACCESS_KEY_${GITHUB_REF_SLUG}" >> $GITHUB_ENV
       - name: prepare-files-folders
         run: |
+          export BRANCH_NAME="${GITHUB_REF_SLUG}"
           ./scripts/prepare-files-folders.sh
       - name: prepare-backend
         run: |
+          export BRANCH_NAME="${GITHUB_REF_SLUG}"
           export AWS_ACCESS_KEY_ID=${{ secrets[env.AWS_ACCESS_KEY_ID_SECRET_NAME] }}
-          export AWS_SECRET_ACCESS_KEY=${{ secrets[env.AWS_SECRET_ACCESS_KEY_SECRET_NAME] }}        
+          export AWS_SECRET_ACCESS_KEY=${{ secrets[env.AWS_SECRET_ACCESS_KEY_SECRET_NAME] }}
           ./scripts/prepare-backend.sh
       - name: install-terraform
         uses: little-core-labs/install-terraform@v1
@@ -49,6 +51,14 @@ jobs:
           version: 0.13.1
       - name: terraform-apply
         run: |
+          export BRANCH_NAME="${GITHUB_REF_SLUG}"
           export AWS_ACCESS_KEY_ID=${{ secrets[env.AWS_ACCESS_KEY_ID_SECRET_NAME] }}
-          export AWS_SECRET_ACCESS_KEY=${{ secrets[env.AWS_SECRET_ACCESS_KEY_SECRET_NAME] }}        
+          export AWS_SECRET_ACCESS_KEY=${{ secrets[env.AWS_SECRET_ACCESS_KEY_SECRET_NAME] }}
           ./scripts/terraform.sh
+      - name: diagnostic-fingerprint
+        if: always()
+        run: |
+          echo "=== Environment Fingerprint ==="
+          cat .env.fingerprint.json 2>/dev/null || echo "[WARN] No fingerprint file found"
+          echo "=== Backend Config ==="
+          cat "${GITHUB_REF_SLUG}/backend.tf" 2>/dev/null || echo "[WARN] No backend.tf found"

@@ -23,6 +23,8 @@ steps:
     depends_on:
       - drone-diff
     image: xueshanf/awscli:alpine-3.11
+    environment:
+      BRANCH_NAME: ${DRONE_BRANCH}
     commands:
       - /bin/bash scripts/prepare-files-folders.sh
 
@@ -31,6 +33,7 @@ steps:
       - prepare-files-folders
     image: xueshanf/awscli:alpine-3.11
     environment:
+      BRANCH_NAME: ${DRONE_BRANCH}
       AWS_ACCESS_KEY_ID:
         from_secret: aws_access_key_id_${DRONE_BRANCH//\//-}
       AWS_SECRET_ACCESS_KEY:
@@ -44,6 +47,7 @@ steps:
       - prepare-backend
     image: unfor19/drone-terraform:1.0.0-tf0.13.1
     environment:
+      BRANCH_NAME: ${DRONE_BRANCH}
       AWS_ACCESS_KEY_ID:
         from_secret: aws_access_key_id_${DRONE_BRANCH//\//-}
       AWS_SECRET_ACCESS_KEY:
