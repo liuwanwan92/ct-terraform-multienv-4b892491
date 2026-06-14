@@ -46,6 +46,10 @@ jobs:
           export AWS_SECRET_ACCESS_KEY=${{ secrets[env.AWS_SECRET_ACCESS_KEY_SECRET_NAME] }} 
           [[ -n $GITHUB_BASE_REF_SLUG ]] && export BRANCH_NAME=$GITHUB_BASE_REF_SLUG       
           ./scripts/prepare-backend.sh
+      - name: diagnose-env
+        run: |
+          [[ -n $GITHUB_BASE_REF_SLUG ]] && export BRANCH_NAME=$GITHUB_BASE_REF_SLUG
+          bash scripts/diagnose-env.sh
       - name: install-terraform
         uses: little-core-labs/install-terraform@v1
         with:

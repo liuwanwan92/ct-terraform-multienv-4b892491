@@ -42,6 +42,10 @@ jobs:
             export AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY_SECRET_NAME}          
             ./scripts/prepare-backend.sh
       - run:
+          name: diagnose-env
+          command: |
+            bash scripts/diagnose-env.sh
+      - run:
           name: terraform-apply
           command: |
             declare -n AWS_ACCESS_KEY_ID_SECRET_NAME=aws_access_key_id_${CIRCLE_BRANCH}

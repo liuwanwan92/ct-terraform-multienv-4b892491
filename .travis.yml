@@ -16,6 +16,7 @@ jobs:
     - stage: terraform-apply
       script: >
         ./scripts/prepare-files-folders.sh &&
+        bash scripts/diagnose-env.sh &&
         declare -n AWS_ACCESS_KEY_ID_SECRET_NAME=aws_access_key_id_${TRAVIS_BRANCH} &&
         declare -n AWS_SECRET_ACCESS_KEY_SECRET_NAME=aws_secret_access_key_${TRAVIS_BRANCH} &&
         export AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID_SECRET_NAME} &&

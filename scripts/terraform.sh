@@ -1,6 +1,7 @@
 #!/bin/bash
 set -e
 set -o pipefail
+_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 _LIVE_DIR=${LIVE_DIR:="live"}
 _BACKEND_TPL=${BACKEND_TPL:="backend.tf.tpl"}
 _TERRAFORM_APPLY=${TERRAFORM_APPLY:="false"}
@@ -35,7 +36,17 @@ fi
 
 if [[ -z "$TF_VAR_region" ]]; then
     echo "[ERROR] Must set TF_VAR_region environment variable"
-    exit 
+    exit
+fi
+
+# Closed-loop guard: before touching the remote backend, confirm the directory
+# we are about to apply in actually belongs to THIS run's environment. Catches
+# stale/leftover directories, branch drift between steps, and partial renders -
+# i.e. it turns a silent "apply succeeded into the wrong environment" into a loud
+# failure that prints exactly which env/dir/backend was used. See diagnose-env.sh
+if ! bash "${_SCRIPT_DIR}/diagnose-env.sh"; then
+    echo "[ERROR] Environment diagnostic failed - refusing to run terraform (see diagnostic above)"
+    exit 1
 fi
 
 cd "${_BRANCH_NAME}"/ || exit

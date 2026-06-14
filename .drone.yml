@@ -38,10 +38,19 @@ steps:
     commands:
       - /bin/bash scripts/prepare-backend.sh
 
+  - name: diagnose-env
+    depends_on:
+      - prepare-files-folders
+      - prepare-backend
+    image: xueshanf/awscli:alpine-3.11
+    commands:
+      - /bin/bash scripts/diagnose-env.sh
+
   - name: terraform-apply
     depends_on:
       - prepare-files-folders
       - prepare-backend
+      - diagnose-env
     image: unfor19/drone-terraform:1.0.0-tf0.13.1
     environment:
       AWS_ACCESS_KEY_ID:
